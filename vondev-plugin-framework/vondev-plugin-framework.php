@@ -3,8 +3,8 @@
  * Plugin Name: Platform Integration
  * Plugin URI: https://vondev.local
  * Description: A reusable WordPress platform integration framework for automation, commerce, and external services.
- * Version: 5.0.0
- * Author: Von Cedric F. Sorreno
+ * Version: 8.0.0
+ * Author: SLA
  * Text Domain: vondev-plugin-framework
  * Domain Path: /languages
  * Requires PHP: 8.2
@@ -25,7 +25,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('VONDEV_PLUGIN_FRAMEWORK_VERSION', '5.0.0');
+define('VONDEV_PLUGIN_FRAMEWORK_VERSION', '8.0.0');
 define('VONDEV_PLUGIN_FRAMEWORK_FILE', __FILE__);
 define('VONDEV_PLUGIN_FRAMEWORK_PATH', plugin_dir_path(__FILE__));
 define('VONDEV_PLUGIN_FRAMEWORK_URL', plugin_dir_url(__FILE__));

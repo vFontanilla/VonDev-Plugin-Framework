@@ -70,6 +70,13 @@ return [
                     'description' => __('Shared secret that the Apps Script must validate before appending rows.', 'vondev-plugin-framework'),
                     'default' => '',
                 ],
+                [
+                    'id' => 'google_sheets_tracked_product_ids',
+                    'label' => __('Tracked Product IDs', 'vondev-plugin-framework'),
+                    'type' => 'textarea',
+                    'description' => __('Only WooCommerce orders containing these product or variation IDs will sync. Separate IDs with commas, spaces, or new lines.', 'vondev-plugin-framework'),
+                    'default' => "272356\n272345\n272358\n272360\n272361\n272364\n272362\n272363\n273327",
+                ],
             ],
         ],
     ],

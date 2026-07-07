@@ -22,9 +22,10 @@ final class ConnectionTester
     {
         return $this->service->send(
             'connection.test',
-            'vondev-framework',
+            'platform-integration',
             [
                 'message' => 'Google Sheets connection test',
+                'test_mode' => true,
             ]
         );
     }
