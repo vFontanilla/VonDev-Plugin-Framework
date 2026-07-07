@@ -123,12 +123,15 @@ final class PluginGenerator
             'vondev_plugin_framework' => $profile->function_prefix,
             'VonDevPluginFramework' => $profile->js_object,
             'VONDEV_PLUGIN_FRAMEWORK' => $profile->constant_prefix,
+            "WP_CLI::add_command('vondev" => "WP_CLI::add_command('" . $profile->slug,
             'VonDev\\\\Plugin' => str_replace('\\', '\\\\', $profile->namespace),
             'VonDev\\Plugin' => $profile->namespace,
             'vondev/v1' => $profile->rest_namespace,
             'vondev_example' => $profile->function_prefix . '_example',
+            'vondev_google_sheets_test' => $profile->function_prefix . '_google_sheets_test',
             'vondev:admin-ready' => $profile->function_prefix . ':admin-ready',
             'vondev:public-ready' => $profile->function_prefix . ':public-ready',
+            'platform-integration' => $profile->slug,
             'vondev/plugin-framework' => $profile->composer_name,
         ];
 
