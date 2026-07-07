@@ -1,0 +1,28 @@
+.platform-integration-admin,
+.vondev-plugin-framework-admin {
+    max-width: 960px;
+}
+
+.platform-integration-tabs {
+    margin-top: 24px;
+}
+
+.platform-integration-tab-panel {
+    display: none;
+    padding: 18px 0 4px;
+}
+
+.platform-integration-tab-panel.is-active {
+    display: block;
+}
+
+.platform-integration-connection-test {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #dcdcde;
+}
+
+.vondev-google-sheets-test-result {
+    display: inline-block;
+    margin-left: 10px;
+}

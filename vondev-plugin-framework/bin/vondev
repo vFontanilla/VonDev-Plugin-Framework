@@ -1,0 +1,60 @@
+<?php
+/**
+ * Standalone VonDev local CLI.
+ *
+ * Usage:
+ * php bin/vondev make:plugin "Booking Engine"
+ *
+ * @package VonDev\Plugin
+ */
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+
+require_once $root . '/src/Cli/Generators/PluginProfile.php';
+require_once $root . '/src/Cli/Generators/PluginGenerator.php';
+
+use VonDev\Plugin\Cli\Generators\PluginGenerator;
+
+$command = $argv[1] ?? 'help';
+
+if (in_array($command, ['help', '--help', '-h'], true)) {
+    echo "VonDev local CLI\n";
+    echo "\n";
+    echo "Usage:\n";
+    echo "  php bin/vondev make:plugin \"Plugin Name\" [destination]\n";
+    echo "\n";
+    echo "Examples:\n";
+    echo "  php bin/vondev make:plugin \"Booking Engine\"\n";
+    echo "  php bin/vondev make:plugin \"Booking Engine\" \"../booking-engine\"\n";
+    exit(0);
+}
+
+if ('make:plugin' !== $command) {
+    fwrite(STDERR, "Unknown command: {$command}\n");
+    fwrite(STDERR, "Run php bin/vondev help for usage.\n");
+    exit(1);
+}
+
+$name = $argv[2] ?? '';
+$destination = $argv[3] ?? null;
+
+if ('' === trim($name)) {
+    fwrite(STDERR, "Plugin name is required.\n");
+    fwrite(STDERR, "Example: php bin/vondev make:plugin \"Booking Engine\"\n");
+    exit(1);
+}
+
+try {
+    $target = (new PluginGenerator($root))->generate($name, $destination);
+    echo "Plugin generated: {$target}\n";
+    echo "Next steps:\n";
+    echo "  cd \"{$target}\"\n";
+    echo "  composer install\n";
+    echo "  npm install\n";
+    exit(0);
+} catch (Throwable $throwable) {
+    fwrite(STDERR, "Error: {$throwable->getMessage()}\n");
+    exit(1);
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<ruleset name="VonDev Plugin Framework">
+    <description>WordPress coding standards for the VonDev Plugin Framework.</description>
+
+    <arg name="basepath" value="."/>
+    <arg name="extensions" value="php"/>
+    <arg name="parallel" value="8"/>
+    <arg name="colors"/>
+
+    <file>vondev-plugin-framework.php</file>
+    <file>uninstall.php</file>
+    <file>src</file>
+
+    <exclude-pattern>vendor/*</exclude-pattern>
+
+    <rule ref="WordPress"/>
+    <rule ref="WordPress-Extra"/>
+    <rule ref="WordPress-Docs"/>
+    <rule ref="PHPCompatibilityWP"/>
+
+    <config name="testVersion" value="8.2-"/>
+</ruleset>

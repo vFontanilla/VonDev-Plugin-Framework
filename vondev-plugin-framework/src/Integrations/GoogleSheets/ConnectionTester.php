@@ -1,0 +1,31 @@
+<?php
+/**
+ * Tests Google Sheets connectivity.
+ *
+ * @package VonDev\Plugin\Integrations\GoogleSheets
+ */
+
+declare(strict_types=1);
+
+namespace VonDev\Plugin\Integrations\GoogleSheets;
+
+final class ConnectionTester
+{
+    public function __construct(private readonly GoogleSheetsService $service)
+    {
+    }
+
+    /**
+     * @return array{success:bool,message:string,status_code:int,data:array<string,mixed>}
+     */
+    public function test(): array
+    {
+        return $this->service->send(
+            'connection.test',
+            'vondev-framework',
+            [
+                'message' => 'Google Sheets connection test',
+            ]
+        );
+    }
+}
