@@ -31,13 +31,38 @@ final class PluginGenerator
         'docs/framework-reference.md',
     ];
 
+    /**
+     * @var string[]
+     */
+    private array $production_skip_directories = [
+        '.ai',
+        'bin',
+        'docs',
+        'src/Cli',
+        'src/Docs',
+        'tests',
+    ];
+
+    /**
+     * @var string[]
+     */
+    private array $production_skip_files = [
+        'package.json',
+        'phpcs.xml.dist',
+        'phpunit.xml.dist',
+    ];
+
+    private PluginGenerationOptions $options;
+
     public function __construct(?string $source_path = null)
     {
         $this->source_path = $this->untrailingslashit($source_path ?? VONDEV_PLUGIN_FRAMEWORK_PATH);
     }
 
-    public function generate(string $name, ?string $destination = null): string
+    public function generate(string $name, ?string $destination = null, ?PluginGenerationOptions $options = null): string
     {
+        $this->options = $options ?? new PluginGenerationOptions();
+
         $profile = new PluginProfile($name);
         $source = $this->source_path;
         $target = $destination ? $this->resolve_destination($destination, $source) : dirname($source) . DIRECTORY_SEPARATOR . $profile->slug;
@@ -109,6 +134,7 @@ final class PluginGenerator
 
         if ($this->is_text_file($source)) {
             $content = $this->replace_tokens($content, $profile);
+            $content = $this->apply_generation_mode($content, basename($target), $profile);
         }
 
         file_put_contents($target, $content);
@@ -156,7 +182,86 @@ final class PluginGenerator
             return true;
         }
 
-        return in_array($normalized, $this->skip_files, true);
+        if (in_array($normalized, $this->skip_files, true)) {
+            return true;
+        }
+
+        if (! $this->options->production) {
+            return false;
+        }
+
+        if ($is_directory && $this->path_matches($normalized, $this->production_skip_directories)) {
+            return true;
+        }
+
+        return in_array($normalized, $this->production_skip_files, true);
+    }
+
+    private function apply_generation_mode(string $content, string $target_name, PluginProfile $profile): string
+    {
+        if (! $this->options->production) {
+            return $content;
+        }
+
+        if ('composer.json' === $target_name) {
+            return $this->production_composer_json($content);
+        }
+
+        if ($target_name !== $profile->slug . '.php') {
+            return $content;
+        }
+
+        $content = (string) preg_replace(
+            '/^use\s+' . preg_quote($profile->namespace . '\\Cli\\VonDevCommand', '/') . ';\R/m',
+            '',
+            $content
+        );
+
+        $wp_cli_block = "\nif (defined('WP_CLI') && WP_CLI) {";
+        $position = strpos($content, $wp_cli_block);
+
+        if (false === $position) {
+            return $content;
+        }
+
+        return rtrim(substr($content, 0, $position)) . "\n";
+    }
+
+    private function production_composer_json(string $content): string
+    {
+        $composer = json_decode($content, true);
+
+        if (! is_array($composer)) {
+            return $content;
+        }
+
+        unset($composer['autoload-dev'], $composer['require-dev'], $composer['scripts']);
+
+        if (isset($composer['config']) && is_array($composer['config'])) {
+            unset($composer['config']['allow-plugins']);
+
+            if ([] === $composer['config']) {
+                unset($composer['config']);
+            }
+        }
+
+        $encoded = json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+        return is_string($encoded) ? $encoded . "\n" : $content;
+    }
+
+    /**
+     * @param array<int, string> $paths
+     */
+    private function path_matches(string $path, array $paths): bool
+    {
+        foreach ($paths as $skipped_path) {
+            if ($path === $skipped_path || str_starts_with($path, $skipped_path . '/')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function is_text_file(string $file): bool

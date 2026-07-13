@@ -76,8 +76,8 @@ if (defined('WP_CLI') && WP_CLI) {
     WP_CLI::add_command('vondev make:service', static function (array $args): void {
         (new VonDevCommand())->make_service($args);
     });
-    WP_CLI::add_command('vondev make:plugin', static function (array $args): void {
-        (new VonDevCommand())->make_plugin($args);
+    WP_CLI::add_command('vondev make:plugin', static function (array $args, array $assoc_args = []): void {
+        (new VonDevCommand())->make_plugin($args, $assoc_args);
     });
     WP_CLI::add_command('vondev make:repository', static function (array $args): void {
         (new VonDevCommand())->make_repository($args);

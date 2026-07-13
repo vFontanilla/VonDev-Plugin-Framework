@@ -1,0 +1,37 @@
+{
+  "name": "vondev/adventure-booking-integration",
+  "description": "Reusable WordPress plugin framework for VonDev projects.",
+  "type": "wordpress-plugin",
+  "license": "proprietary",
+  "autoload": {
+    "psr-4": {
+      "VonDev\\AdventureBookingIntegration\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "VonDev\\AdventureBookingIntegration\\Tests\\": "tests/"
+    }
+  },
+  "require": {
+    "php": ">=8.2"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpcompatibility/php-compatibility": "^9.3",
+    "phpunit/phpunit": "^10.0",
+    "squizlabs/php_codesniffer": "^3.10",
+    "wp-coding-standards/wpcs": "^3.0"
+  },
+  "scripts": {
+    "lint": "phpcs",
+    "lint:fix": "phpcbf",
+    "test": "phpunit"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "sort-packages": true
+  }
+}

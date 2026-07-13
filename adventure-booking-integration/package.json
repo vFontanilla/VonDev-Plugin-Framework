@@ -1,0 +1,16 @@
+{
+  "name": "adventure-booking-integration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable WordPress plugin framework for VonDev projects.",
+  "scripts": {
+    "lint:js": "eslint assets/js",
+    "format": "prettier --write \"**/*.{js,css,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,css,json,md}\""
+  },
+  "devDependencies": {
+    "@wordpress/eslint-plugin": "^22.0.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.0.0"
+  }
+}

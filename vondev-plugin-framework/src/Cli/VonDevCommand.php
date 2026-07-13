@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace VonDev\Plugin\Cli;
 
 use VonDev\Plugin\Cli\Generators\PluginGenerator;
+use VonDev\Plugin\Cli\Generators\PluginGenerationOptions;
 use VonDev\Plugin\Cli\Generators\StubGenerator;
 use VonDev\Plugin\Docs\DocumentationGenerator;
 
@@ -169,20 +170,28 @@ final class VonDevCommand
      * Generate a starter plugin copy.
      *
      * @param array<int, string> $args
+     * @param array<string, mixed> $assoc_args
      */
-    public function make_plugin(array $args): void
+    public function make_plugin(array $args, array $assoc_args = []): void
     {
         $name = $args[0] ?? '';
         $destination = $args[1] ?? null;
+        $production = (bool) ($assoc_args['production'] ?? false);
 
         if ('' === $name) {
             \WP_CLI::error('Please provide a plugin name.');
         }
 
         try {
-            $target = (new PluginGenerator())->generate($name, $destination);
+            $target = (new PluginGenerator())->generate($name, $destination, new PluginGenerationOptions($production));
             \WP_CLI::success('Plugin generated: ' . $target);
-            \WP_CLI::log('Run composer install and npm install inside the generated plugin before development.');
+
+            if ($production) {
+                \WP_CLI::log('Production mode excluded dev-only docs, tests, local CLI, and generator classes.');
+                \WP_CLI::log('Run composer install inside the generated plugin before upload if you need Composer autoload files.');
+            } else {
+                \WP_CLI::log('Run composer install and npm install inside the generated plugin before development.');
+            }
         } catch (\Throwable $throwable) {
             \WP_CLI::error($throwable->getMessage());
         }

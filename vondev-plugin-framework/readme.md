@@ -58,7 +58,15 @@ With a custom destination:
 php bin/vondev make:plugin "Booking Engine" "../booking-engine"
 ```
 
+For a cleaner upload-oriented copy:
+
+```bash
+php bin/vondev make:plugin "Booking Engine" --production
+```
+
 This command does not require WordPress or WP-CLI. It creates a namespace-safe plugin copy and refuses to overwrite an existing target.
+
+Production mode excludes development-only folders and files such as `.ai/`, `bin/`, `docs/`, `tests/`, generator/documentation classes, PHPUnit/PHPCS config, and npm package metadata. It also removes WP-CLI generator registration from the generated plugin bootstrap.
 
 ## Requirements
 
@@ -125,8 +133,10 @@ The framework includes activation and runtime compatibility checks so unsupporte
 ## Phase 6 developer experience
 
 - `php bin/vondev make:plugin "Plugin Name"`
+- `php bin/vondev make:plugin "Plugin Name" --production`
 - `wp vondev make:service Name`
 - `wp vondev make:plugin Name`
+- `wp vondev make:plugin Name --production`
 - `wp vondev make:repository Name`
 - `wp vondev make:validator Name`
 - `wp vondev make:event Name`
@@ -144,3 +154,9 @@ The framework includes activation and runtime compatibility checks so unsupporte
 `wp vondev make:plugin Name` creates a namespace-safe plugin copy next to the framework folder by default. Pass a second argument to choose a destination path. The generator refuses to overwrite existing targets and skips generated dependency folders such as `vendor/` and `node_modules/`.
 
 Use `php bin/vondev make:plugin "Plugin Name"` when working directly from VS Code without a loaded WordPress install.
+
+## Framework roadmap
+
+See `docs/Framework_Phase_Roadmap.md` for the phase-by-phase enhancement plan.
+
+Phase B introduced config-driven registration so future plugins can add services, REST controllers, AJAX handlers, WordPress hooks, extra admin pages, and extra assets through configuration instead of editing the central bootstrap. Config-driven classes are resolved through a lightweight container that supports class-typed constructor dependencies.

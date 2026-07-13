@@ -13,8 +13,10 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 
 require_once $root . '/src/Cli/Generators/PluginProfile.php';
+require_once $root . '/src/Cli/Generators/PluginGenerationOptions.php';
 require_once $root . '/src/Cli/Generators/PluginGenerator.php';
 
+use VonDev\Plugin\Cli\Generators\PluginGenerationOptions;
 use VonDev\Plugin\Cli\Generators\PluginGenerator;
 
 $command = $argv[1] ?? 'help';
@@ -23,11 +25,12 @@ if (in_array($command, ['help', '--help', '-h'], true)) {
     echo "VonDev local CLI\n";
     echo "\n";
     echo "Usage:\n";
-    echo "  php bin/vondev make:plugin \"Plugin Name\" [destination]\n";
+    echo "  php bin/vondev make:plugin \"Plugin Name\" [destination] [--production]\n";
     echo "\n";
     echo "Examples:\n";
     echo "  php bin/vondev make:plugin \"Booking Engine\"\n";
     echo "  php bin/vondev make:plugin \"Booking Engine\" \"../booking-engine\"\n";
+    echo "  php bin/vondev make:plugin \"Booking Engine\" --production\n";
     exit(0);
 }
 
@@ -37,8 +40,11 @@ if ('make:plugin' !== $command) {
     exit(1);
 }
 
-$name = $argv[2] ?? '';
-$destination = $argv[3] ?? null;
+$arguments = array_slice($argv, 2);
+$production = in_array('--production', $arguments, true);
+$arguments = array_values(array_filter($arguments, static fn (string $argument): bool => '--production' !== $argument));
+$name = $arguments[0] ?? '';
+$destination = $arguments[1] ?? null;
 
 if ('' === trim($name)) {
     fwrite(STDERR, "Plugin name is required.\n");
@@ -47,12 +53,21 @@ if ('' === trim($name)) {
 }
 
 try {
-    $target = (new PluginGenerator($root))->generate($name, $destination);
+    $target = (new PluginGenerator($root))->generate($name, $destination, new PluginGenerationOptions($production));
     echo "Plugin generated: {$target}\n";
+
+    if ($production) {
+        echo "Production mode: dev-only docs, tests, local CLI, and generator classes were excluded.\n";
+    }
+
     echo "Next steps:\n";
     echo "  cd \"{$target}\"\n";
     echo "  composer install\n";
-    echo "  npm install\n";
+
+    if (! $production) {
+        echo "  npm install\n";
+    }
+
     exit(0);
 } catch (Throwable $throwable) {
     fwrite(STDERR, "Error: {$throwable->getMessage()}\n");

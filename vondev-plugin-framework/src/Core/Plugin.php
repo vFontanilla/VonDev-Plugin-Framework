@@ -10,13 +10,12 @@ declare(strict_types=1);
 namespace VonDev\Plugin\Core;
 
 use VonDev\Plugin\Admin\Admin;
-use VonDev\Plugin\Ajax\ExampleAjax;
-use VonDev\Plugin\Ajax\GoogleSheetsConnectionAjax;
+use VonDev\Plugin\Ajax\AjaxRouteRegistrar;
 use VonDev\Plugin\Events\EventDispatcher;
 use VonDev\Plugin\Events\FrameworkBooted;
 use VonDev\Plugin\Frontend\Frontend;
 use VonDev\Plugin\Notifications\NotificationManager;
-use VonDev\Plugin\Rest\HealthController;
+use VonDev\Plugin\Rest\RestRouteRegistrar;
 use VonDev\Plugin\Scheduler\Scheduler;
 
 final class Plugin
@@ -76,20 +75,29 @@ final class Plugin
 
     private function register_hooks(): void
     {
-        $assets = new Assets();
+        $container = new Container();
+        $assets = new Assets($this->config->all('assets'));
         $template_loader = new TemplateLoader(VONDEV_PLUGIN_FRAMEWORK_PATH . 'templates');
         $settings_builder = new SettingsBuilder($this->config->all('settings'));
         $scheduler = new Scheduler($this->config->all('scheduler'));
-        $service_registry = new ServiceRegistry();
+        $service_registry = new ServiceRegistry($container);
         $integration_manager = new IntegrationManager($this->config->all('integrations.providers'));
-        $admin = new Admin($template_loader, $settings_builder);
+        $hook_registrar = new HookRegistrar($this->config->all('hooks'), $container);
+        $rest_routes = new RestRouteRegistrar($this->config->all('routes.rest.controllers'), $container);
+        $ajax_routes = new AjaxRouteRegistrar($this->config->all('routes.ajax.actions'), $container);
+        $admin = new Admin($template_loader, $settings_builder, $this->config->all('admin.pages'));
         $frontend = new Frontend();
-        $health_controller = new HealthController();
-        $example_ajax = new ExampleAjax();
-        $google_sheets_ajax = new GoogleSheetsConnectionAjax();
+
+        $container->set(Assets::class, $assets);
+        $container->set(TemplateLoader::class, $template_loader);
+        $container->set(SettingsBuilder::class, $settings_builder);
+        $container->set(Scheduler::class, $scheduler);
 
         $service_registry->add($settings_builder);
+        $service_registry->add_many($this->config->all('services.shared'));
         $scheduler->register();
+        $hook_registrar->register($this->loader);
+        $ajax_routes->register($this->loader);
 
         $this->loader->add_action('admin_init', $service_registry, 'register_all');
         $this->loader->add_action('init', $integration_manager, 'register_available');
@@ -97,9 +105,6 @@ final class Plugin
         $this->loader->add_action('wp_enqueue_scripts', $assets, 'enqueue_public_assets');
         $this->loader->add_action('admin_menu', $admin, 'register_menu');
         $this->loader->add_action('wp_footer', $frontend, 'render_footer_marker');
-        $this->loader->add_action('rest_api_init', $health_controller, 'register_routes');
-        $this->loader->add_action('wp_ajax_vondev_example', $example_ajax, 'handle');
-        $this->loader->add_action('wp_ajax_nopriv_vondev_example', $example_ajax, 'handle_public');
-        $this->loader->add_action('wp_ajax_vondev_google_sheets_test', $google_sheets_ajax, 'handle');
+        $this->loader->add_action('rest_api_init', $rest_routes, 'register_all');
     }
 }
